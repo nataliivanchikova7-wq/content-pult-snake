@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>Змійка SMM-ника — гра від content.pult</title>
+<meta name="description" content="Зіграй у змійку — і отримай 21 день content.pult безкоштовно. Найдовша змійка забирає 3 місяці тарифу Соло.">
+<meta property="og:title" content="Змійка SMM-ника">
+<meta property="og:description" content="Гра без програшу: 21 день content.pult кожному, 3 місяці — найкращому.">
+<meta name="theme-color" content="#D8D7FC">
+<link rel="icon" href="https://www.contentpult.com.ua/favicon.ico">
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+try{if(localStorage.getItem('cp_cookie')==='off')fbq('consent','revoke')}catch(e){}
+fbq('init','1476125097797701');fbq('track','PageView');</script>
+<style>
+@font-face{font-family:FD;src:url(https://cdn.jsdelivr.net/gh/macpaw/fixel@main/fonts/webfonts/FixelDisplay-Light.woff2) format("woff2");font-weight:300}
+@font-face{font-family:FD;src:url(https://cdn.jsdelivr.net/gh/macpaw/fixel@main/fonts/webfonts/FixelDisplay-Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:FT;src:url(https://cdn.jsdelivr.net/gh/macpaw/fixel@main/fonts/webfonts/FixelText-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:FT;src:url(https://cdn.jsdelivr.net/gh/macpaw/fixel@main/fonts/webfonts/FixelText-SemiBold.woff2) format("woff2");font-weight:600}
+:root{--ink:#141414;--cream:#FAF6EC;--lime:#DBF07A;--pink:#F4A3C0;--lilac:#D8D7FC;--sky:#C8E1FF;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{overscroll-behavior:none}
+body.lock{overflow:hidden;touch-action:none}
+body{font:400 17px/1.35 FT,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#C8E1FF 0%,#D8D7FC 34%,#F7DDE8 66%,#DBF07A 100%);user-select:none;-webkit-user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;z-index:90;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .3 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.app{height:100svh;max-width:470px;margin:0 auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.top{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between}
+.top img{height:28px}
+.link{font:600 17px FT;padding:8px 0}
+.head{flex:none;margin-top:14px}
+h1{font:300 clamp(40px,11.6vw,60px)/.9 FD;letter-spacing:-.055em;white-space:nowrap}
+h1 b{font-weight:500}
+.go-line{font:300 26px/1.1 FD;letter-spacing:-.03em;margin-top:6px}
+.offer{font:500 22px/1.18 FD;letter-spacing:-.02em;margin-top:16px}
+.offer span{font-weight:300}
+.hud{display:none;align-items:flex-end;justify-content:space-between;margin-top:6px}
+.num{font:500 64px/.8 FD;letter-spacing:-.05em}
+.hud .r{text-align:right;font:500 20px/1.15 FD;letter-spacing:-.02em}
+.hud .r span{display:block;font-weight:300}
+.playing h1{font-size:34px}.playing .go-line,.playing .offer{display:none}.playing .hud{display:flex}
+.board{position:relative;flex:1;min-height:0;margin-top:16px;display:flex;align-items:center;justify-content:center}
+#cv{display:block;border-radius:26px;background:#FAF6EC;box-shadow:0 24px 50px rgba(60,40,110,.16);touch-action:none}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+.toast{position:absolute;pointer-events:none;font:500 20px FD;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;transform:translate(-50%,-100%);animation:up .9s ease-out forwards;z-index:5;text-shadow:0 1px 0 #fff}
+.toast.bad{color:#C93A45}
+@keyframes up{0%{opacity:0;margin-top:6px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}
+.cta{flex:none;margin-top:16px;height:64px;border-radius:99px;background:var(--ink);color:var(--lime);font:500 24px FD;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.cta:active{transform:scale(.97)}
+.playing .cta{display:none}
+.pad{flex:none;display:none;grid-template-columns:repeat(3,66px);grid-template-rows:repeat(2,54px);gap:8px;justify-content:center;margin-top:12px}
+.playing .pad{display:grid}
+.pad button{border-radius:20px;background:rgba(255,255,255,.66);display:grid;place-items:center;box-shadow:0 6px 16px rgba(60,40,110,.1)}
+.pad button:active{background:#fff;transform:scale(.94)}
+.pad svg{width:26px;height:26px}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* sheets */
+.dim{position:fixed;inset:0;background:rgba(30,25,50,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(100%,470px);max-height:94%;overflow:auto;background:var(--cream);border-radius:32px 32px 0 0;padding:12px 22px max(24px,env(safe-area-inset-bottom,0px));transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.2,.9,.25,1),visibility 0s .42s;visibility:hidden;z-index:60;box-shadow:0 -20px 50px rgba(30,25,60,.18)}
+.sheet.on{transform:translate(-50%,0);visibility:visible;transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.grab{width:44px;height:5px;border-radius:9px;background:#dcd6c6;margin:0 auto 20px}
+h2{font:300 42px/.92 FD;letter-spacing:-.05em}h2 b{font-weight:500}
+.lead{font:400 19px/1.35 FT;margin-top:12px}
+form{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+input{font:400 19px FT;border:0;border-radius:20px;padding:19px 20px;background:#fff;color:var(--ink);width:100%;box-shadow:inset 0 0 0 1.5px #E7E1D2;user-select:text;-webkit-user-select:text}
+input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.btn{height:62px;border-radius:99px;background:var(--ink);color:var(--lime);font:500 23px FD;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.25)}
+.btn:active{transform:scale(.98)}
+.legal{font:400 15px/1.4 FT;color:#6d6a61;margin-top:4px}
+.legal a{color:inherit}
+.err{color:#b1222b;font:600 16px FT}
+.res-n{font:500 120px/.8 FD;letter-spacing:-.065em}
+.res-w{font:300 30px/1.05 FD;letter-spacing:-.035em;margin-top:10px}
+.gift{margin-top:22px;border-radius:26px;background:var(--lime);padding:20px 22px}
+.gift b{display:block;font:500 34px/1 FD;letter-spacing:-.04em}
+.gift span{display:block;font:400 18px/1.3 FT;margin-top:8px}
+.next{font:400 18px/1.35 FT;margin-top:16px}
+.row{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.ladder{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.lr{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fff;border-radius:22px;padding:18px 20px;font:300 20px/1.15 FD;letter-spacing:-.02em}
+.lr span,.lr b{font:500 30px/1 FD;letter-spacing:-.035em}
+.lr.win{background:var(--ink);color:#fff}.lr.win b{color:var(--lime)}
+.lb{margin-top:22px}
+.lb h4{font:500 26px FD;letter-spacing:-.03em}
+.lb p{font-size:18px;margin-top:8px;color:#55524a}
+.chk{display:flex;gap:12px;align-items:flex-start;font:400 17px/1.35 FT;margin-top:4px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;padding:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1.5px #cfc8b6;margin-top:1px}
+.chk input:checked{background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-8.5' fill='none' stroke='%23DBF07A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px no-repeat;box-shadow:none}
+.faq{margin-top:24px}
+.faq h4{font:500 26px FD;letter-spacing:-.03em;margin-bottom:6px}
+details{border-bottom:1px solid #E2DCCC}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;padding:16px 0;font:500 20px/1.2 FD;letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 28px/1 FD}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font:600 16px FT}
+.links a{color:var(--ink)}
+.rules ol{margin:16px 0 0 20px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45;color:#2f2d28}
+.rules li b{font-weight:600;color:var(--ink)}
+.more{max-width:470px;margin:0 auto;padding:30px max(18px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:44px}
+.more .faq{margin-top:0}.more .faq h2{margin-bottom:10px}
+.cta2{width:100%;height:64px;border-radius:99px;background:var(--ink);color:var(--lime);font:500 24px FD}
+.end .links{justify-content:center}
+.more .rules ol{margin-bottom:16px}
+.top{list-style:none;margin:12px 0 10px;display:flex;flex-direction:column;gap:6px}
+.top li{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:12px 16px;font:500 20px FD;letter-spacing:-.02em}
+.top li span{font:300 18px FD;color:#6d6a61;margin-right:10px}
+.top li.me{background:var(--lime)}
+.ck{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));max-width:446px;margin:0 auto;background:var(--ink);color:#FAF6EC;border-radius:20px;padding:14px 16px;display:flex;gap:10px;align-items:center;font:400 15px/1.35 FT;z-index:80}
+.ck a{color:var(--lime)}.ck button{flex:none;border-radius:99px;padding:9px 14px;font:600 15px FT;background:var(--lime);color:var(--ink)}.ck button.o{background:transparent;color:#FAF6EC;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+</style></head>
+<body>
+<div class="app" id="app">
+ <div class="top"><img src="data:image/png;base64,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" alt="content.pult"><button class="link" id="b-info">Призи</button></div>
+ <div class="head">
+  <h1>змійка <b>SMM-ника</b></h1>
+  <p class="go-line">game over для хаосу</p>
+  <p class="offer">Зіграй — і 21 день content.pult безкоштовно. <span>Без програшів. Найдовша змійка забирає 3 місяці тарифу Соло.</span></p>
+  <div class="hud"><div class="num" id="sc">0</div><div class="r" id="rec">рекорд 0<span>до 31 січня</span></div></div>
+ </div>
+ <div class="board" id="board"><canvas id="cv"></canvas></div>
+ <button class="cta" id="b-play">Грати</button>
+ <div class="pad">
+  <button class="u" data-d="0,-1" aria-label="Вгору"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="l" data-d="-1,0" aria-label="Вліво"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="d" data-d="0,1" aria-label="Вниз"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="r" data-d="1,0" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ </div>
+</div>
+
+<main class="more" id="more">
+ <section id="prizes">
+  <h2>що <b>на кону</b></h2>
+  <div class="ladder">
+   <div class="lr">кожен, хто зіграв<span>21 день content.pult</span></div>
+   <div class="lr win">найдовша змійка до 31 січня<b>3 місяці тарифу Соло</b></div>
+  </div>
+  <div class="lb"><h4>Рейтинг</h4><ol class="top" id="top"></ol><p id="lb-me">Зіграй, щоб потрапити в рейтинг. Переможця визначимо 31 січня і напишемо на пошту.</p></div>
+ </section>
+ <section class="faq">
+  <h2>FAQ</h2>
+  <details><summary>Це справді без програшу?</summary><p>Так. Зіграв хоч раз — 21 день content.pult твій. Навіть якщо змійка вперлась у правки на першій секунді.</p></details>
+  <details><summary>Як забрати бонус?</summary><p>Зареєструйся в content.pult з тією ж поштою, що в грі. Пробний період стане 21 день замість 14 — нічого вводити не треба. Уже на пробному? Додамо 7 днів.</p></details>
+  <details><summary>Скільки разів можна грати?</summary><p>Скільки хочеш. У рейтинг іде найкращий результат.</p></details>
+  <details><summary>Як дізнаюсь, що переміг?</summary><p>Напишемо на пошту до 5 лютого. Переможця перевіряємо на чесну гру.</p></details>
+  <details><summary>Навіщо вам моя пошта?</summary><p>Щоб нарахувати бонус і записати рекорд. Новини й пропозиції надсилаємо, тільки якщо ти поставиш галочку.</p></details>
+  <details><summary>А content.pult — це що?</summary><p>Робочий простір SMM-ника: контент-план, задачі, превʼю стрічки і клієнти в одному місці.</p></details>
+  <details class="rules"><summary>Правила гри</summary><ol>
+  <li><b>Організатор</b> — ФОП Іванчикова Наталія Олександрівна (content.pult), support@contentpult.com.ua.</li>
+  <li><b>Строк</b> — з дня публікації цієї сторінки до 31 січня 2027 року, 23:59 за київським часом.</li>
+  <li><b>Хто грає</b> — будь-хто від 18 років. Для участі потрібна пошта. Одна людина — одна пошта.</li>
+  <li><b>Спроби</b> — без обмежень. Для рейтингу враховується найкращий результат на одну пошту.</li>
+  <li><b>Бонус для всіх</b> — 21 день пробного періоду content.pult замість 14 для тих, хто зареєструється з тією ж поштою до 31 січня 2027 року. Якщо ти вже на пробному періоді — продовжимо його на 7 днів.</li>
+  <li><b>Головний приз</b> — 3 місяці тарифу Соло в content.pult безкоштовно. Отримує гравець із найдовшою змійкою станом на кінець гри. Якщо рекорд однаковий — перемагає той, хто набрав його раніше.</li>
+  <li><b>Чесна гра</b> — результати з ознаками накрутки чи втручання в гру анулюються.</li>
+  <li><b>Вручення</b> — переможцю напишемо на пошту до 5 лютого 2027 року. Якщо він не відповість протягом 7 днів, приз отримає наступний у рейтингу.</li>
+  <li>Бонуси й приз не обмінюються на гроші й не передаються іншим.</li>
+  <li><b>Дані</b> — пошту й результати гри використовуємо для участі, рейтингу й нарахування бонусу згідно з <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>. Новини й пропозиції — лише за окремою згодою.</li>
+  <li>Організатор може змінювати правила, публікуючи зміни на цій сторінці.</li>
+ </ol></details>
+ </section>
+ <section class="end">
+  <button class="cta2" id="b-up">Грати</button>
+  <div class="links"><a href="https://www.contentpult.com.ua" target="_blank" rel="noopener">contentpult.com.ua</a><a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">Політика конфіденційності</a><a href="https://app.contentpult.com.ua/oferta" target="_blank" rel="noopener">Оферта</a></div>
+ </section>
+</main>
+
+<div class="ck" id="ck" hidden><span>Використовуємо cookie для аналітики й реклами. <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">Детальніше</a></span><button id="ck-ok">Ок</button><button class="o" id="ck-off">Вимкнути</button></div>
+<div class="dim" id="dim"></div>
+
+<div class="sheet" id="sh-reg" role="dialog" aria-label="Реєстрація">
+ <div class="grab"></div>
+ <h2>хто <b>грає?</b></h2>
+ <p class="lead">Сюди прийде твій 21 день content.pult і місце в рейтингу.</p>
+ <form id="f-reg" novalidate>
+  <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="пошта" aria-label="Пошта">
+  <span class="err" id="er" hidden>Перевір пошту — щось не так</span>
+  <label class="chk"><input type="checkbox" id="news">Хочу отримувати новини й пропозиції content.pult</label>
+  <button class="btn" type="submit">Поїхали</button>
+  <p class="legal">Тиснучи «Поїхали», погоджуєшся з <a href="#" class="l-rules">правилами гри</a> і <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>
+ </form>
+</div>
+
+<div class="sheet" id="sh-res" role="dialog" aria-label="Результат">
+ <div class="grab"></div>
+ <div class="res-n" id="r-n">0</div>
+ <div class="res-w" id="r-w">Заплуталась у дедлайнах.</div>
+ <div class="gift"><b>21 день content.pult — твій</b><span>Зареєструйся з цією поштою — пробний період стане 21 день. Уже на пробному? Додамо 7 днів.</span></div>
+ <p class="next" id="r-next"></p>
+ <div class="row"><a class="btn" id="b-claim" href="https://app.contentpult.com.ua/?ref=snake" target="_blank" rel="noopener">Забрати 21 день</a><button class="btn alt" id="b-again">Ще раз — за рекордом</button></div>
+</div>
+
+<div class="sheet" id="sh-pause" role="dialog" aria-label="Пауза">
+ <div class="grab"></div>
+ <h2>пауза. <b>змійка чекає</b></h2>
+ <div class="row"><button class="btn" id="b-resume">Продовжити</button></div>
+</div>
+
+<div class="sheet rules" id="sh-rules" role="dialog" aria-label="Правила гри">
+ <div class="grab"></div>
+ <h2>правила <b>гри</b></h2>
+ <ol>
+  <li><b>Організатор</b> — ФОП Іванчикова Наталія Олександрівна (content.pult), support@contentpult.com.ua.</li>
+  <li><b>Строк</b> — з дня публікації цієї сторінки до 31 січня 2027 року, 23:59 за київським часом.</li>
+  <li><b>Хто грає</b> — будь-хто від 18 років. Для участі потрібна пошта. Одна людина — одна пошта.</li>
+  <li><b>Спроби</b> — без обмежень. Для рейтингу враховується найкращий результат на одну пошту.</li>
+  <li><b>Бонус для всіх</b> — 21 день пробного періоду content.pult замість 14 для тих, хто зареєструється з тією ж поштою до 31 січня 2027 року. Якщо ти вже на пробному періоді — продовжимо його на 7 днів.</li>
+  <li><b>Головний приз</b> — 3 місяці тарифу Соло в content.pult безкоштовно. Отримує гравець із найдовшою змійкою станом на кінець гри. Якщо рекорд однаковий — перемагає той, хто набрав його раніше.</li>
+  <li><b>Чесна гра</b> — результати з ознаками накрутки чи втручання в гру анулюються.</li>
+  <li><b>Вручення</b> — переможцю напишемо на пошту до 5 лютого 2027 року. Якщо він не відповість протягом 7 днів, приз отримає наступний у рейтингу.</li>
+  <li>Бонуси й приз не обмінюються на гроші й не передаються іншим.</li>
+  <li><b>Дані</b> — пошту й результати гри використовуємо для участі, рейтингу й нарахування бонусу згідно з <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>. Новини й пропозиції — лише за окремою згодою.</li>
+  <li>Організатор може змінювати правила, публікуючи зміни на цій сторінці.</li>
+ </ol>
+ <div class="row"><button class="btn" id="b-rules-back">Зрозуміло</button></div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const INK='#141414',LIME='#DBF07A',PINK='#F4A3C0',CREAM='#FAF6EC';
+const FOOD=[{k:'post',c:LIME,m:'+1 пост'},{k:'story',c:PINK,m:'+1 сторіс'},{k:'reel',c:'#C8E1FF',m:'+1 рілс'},{k:'task',c:'#D8D7FC',m:'+1 задача'},{k:'plan',c:'#FFFFFF',m:'+1 контент-план'},{k:'ok',c:'#F7DDE8',m:'клієнт погодив'}];
+const BADS=[{k:'voice',m:'голосове на 4:37',w:'Голосове на 4:37 наздогнало.'},{k:'edit',m:'правки о 23:00',w:'Правки о 23:00. Класика.'},{k:'again',m:'«скиньте ще раз»',w:'«Скиньте ще раз». І все.'}];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('zm_best',0),player=store.get('zm_player',null);
+const API='https://poffysbkvmviodrcqscn.supabase.co/functions/v1/snake';
+const px=(t,ev,p)=>{try{window.fbq&&fbq(t,ev,p||{})}catch(e){}};
+const utm=(()=>{const q=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(k=>{if(q.get(k))o[k]=q.get(k)});if(Object.keys(o).length)store.set('zm_utm',o);return store.get('zm_utm',{})})();
+async function api(a,b){const r=await fetch(API+'?a='+a,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return r.json()}
+let rank=null,gameStart=0;
+async function loadTop(){try{const d=await api('top');const ol=$('top');ol.innerHTML='';(d.top||[]).forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<b><span>'+(i+1)+'</span></b>';li.firstChild.append(x.n);const s=document.createElement('b');s.textContent=x.s;li.append(s);ol.append(li)})}catch(e){}}
+function updRec(){$('rec').innerHTML='рекорд '+best+'<span>до 31 січня</span>'}updRec();
+
+/* canvas setup */
+const cv=$('cv'),c=cv.getContext('2d'),board=$('board');
+let W=13,H=15,cs=24,dpr=1;
+function layout(){const r=board.getBoundingClientRect();W=13;cs=Math.floor(Math.min(r.width/W,r.height/11));H=Math.max(9,Math.min(19,Math.floor(r.height/cs)));dpr=devicePixelRatio||1;
+ cv.style.width=W*cs+'px';cv.style.height=H*cs+'px';cv.width=W*cs*dpr;cv.height=H*cs*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+const rnd=n=>Math.floor(Math.random()*n);
+function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+/* state */
+let rings=[],S,prevTail,dir,q,food,bads,score,tick,last=0,running=false,mode='demo',paused=false,parts=[],grew=false,dead=false,deadAt=0;
+function free(){let p,t=0;do{p=[rnd(W),rnd(H)];t++}while(t<800&&(S.some(s=>s[0]==p[0]&&s[1]==p[1])||(food&&food.x==p[0]&&food.y==p[1])||bads.some(b=>b.x==p[0]&&b.y==p[1])||Math.abs(p[0]-S[0][0])+Math.abs(p[1]-S[0][1])<4));return p}
+function newFood(){const p=free(),f=FOOD[rnd(FOOD.length)];food={x:p[0],y:p[1],...f,born:performance.now()}}
+function reset(){layout();const y=Math.floor(H/2);S=[[4,y],[3,y],[2,y],[1,y]];prevTail=[0,y];dir=[1,0];q=[];bads=[];food=null;score=0;tick=150;grew=false;dead=false;parts=[];rings=[];newFood();$('sc').textContent=0}
+
+/* logic tick */
+function logic(){
+ if(mode==='demo'){const h=S[0];const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!(d[0]===-dir[0]&&d[1]===-dir[1]));
+  const ok=d=>{const n=[h[0]+d[0],h[1]+d[1]];return n[0]>=0&&n[1]>=0&&n[0]<W&&n[1]<H&&!S.slice(0,-1).some(s=>s[0]==n[0]&&s[1]==n[1])};
+  const dist=d=>Math.abs(h[0]+d[0]-food.x)+Math.abs(h[1]+d[1]-food.y);const cand=opts.filter(ok).sort((a,b)=>dist(a)-dist(b));if(!cand.length){reset();return}dir=cand[0]}
+ else if(q.length){const d=q.shift();if(d[0]!==-dir[0]||d[1]!==-dir[1])dir=d}
+ const h=[S[0][0]+dir[0],S[0][1]+dir[1]];
+ if(mode==='play'){
+  if(h[0]<0||h[1]<0||h[0]>=W||h[1]>=H)return die('Вперлась у дедлайн.');
+  const b=bads.find(b=>b.x==h[0]&&b.y==h[1]);if(b)return die(b.w);
+  const eat=h[0]==food.x&&h[1]==food.y;if((eat?S:S.slice(0,-1)).some(s=>s[0]==h[0]&&s[1]==h[1]))return die('Заплуталась у власних задачах.');
+ }
+ const eat=h[0]==food.x&&h[1]==food.y;
+ prevTail=S[S.length-1].slice();S.unshift(h);grew=eat;
+ if(eat){burst(food.x,food.y,food.c,food.k);if(mode==='play'){score++;$('sc').textContent=score;toast(food.m,h);tick=Math.max(78,tick-3);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+   if(score%4===0&&bads.length<10){const p=free();const bb=BADS[rnd(BADS.length)];bads.push({x:p[0],y:p[1],...bb,born:performance.now()});setTimeout(()=>toast(bb.m,p,'bad'),250)}}
+  else if(S.length>9)S.pop();
+  newFood()}
+ else S.pop();
+}
+function die(why){dead=true;deadAt=performance.now();running=false;board.classList.add('shake');setTimeout(()=>board.classList.remove('shake'),400);try{navigator.vibrate&&navigator.vibrate([40,40,90])}catch(e){}
+ let rec=false;if(score>best){best=score;rec=true;store.set('zm_best',best);updRec()}
+ setTimeout(()=>result(why,rec),650)}
+
+/* particles & toasts */
+function burst(x,y,col,k){const hearts=true;const cx=(x+.5)*cs,cy=(y+.5)*cs;const n=4,o=Math.random()*6.28,lime=Math.floor(Math.random()*n);for(let i=0;i<n;i++){const a=o+i*6.283/n+(Math.random()-.5)*.5,v=cs*(.11+Math.random()*.06);parts.push({x:cx,y:cy,vx:hearts?Math.cos(a)*cs*.05:Math.cos(a)*v,vy:hearts?-cs*(.08+Math.random()*.06):Math.sin(a)*v-cs*.05,r:cs*(.32+Math.random()*.12),rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*.12,c:i===lime?LIME:PINK,life:1,age:0,h:hearts})}}
+function toast(t,p,k){const r=cv.getBoundingClientRect(),br=board.getBoundingClientRect();const el=document.createElement('div');el.className='toast'+(k?' '+k:'');el.textContent=t;let x=r.left-br.left+(p[0]+.5)*cs;x=Math.max(90,Math.min(br.width-90,x));el.style.left=x+'px';el.style.top=Math.max(30,r.top-br.top+p[1]*cs-4)+'px';board.appendChild(el);setTimeout(()=>el.remove(),950)}
+
+/* icons */
+function icon(k,x,y,s){const u=s/24;c.save();c.translate(x,y);c.scale(u,u);c.lineCap='round';c.lineJoin='round';c.strokeStyle=INK;c.fillStyle=INK;c.lineWidth=2.4;
+ if(k==='post'){[[5,5],[13,5],[5,13],[13,13]].forEach(p=>{c.beginPath();c.roundRect?c.roundRect(p[0],p[1],6,6,1.6):c.rect(p[0],p[1],6,6);c.fill()})}
+ else if(k==='story'){c.setLineDash([3.6,2.4]);c.beginPath();c.arc(12,12,7.6,0,7);c.stroke();c.setLineDash([]);c.beginPath();c.arc(12,12,3.4,0,7);c.fill()}
+ else if(k==='reel'){c.beginPath();c.moveTo(9,6.5);c.lineTo(18,12);c.lineTo(9,17.5);c.closePath();c.fill()}
+ else if(k==='task'){c.lineWidth=3;c.beginPath();c.moveTo(6,12.5);c.lineTo(10,16.5);c.lineTo(18,8);c.stroke()}
+ else if(k==='plan'){c.beginPath();c.roundRect?c.roundRect(5,6,14,13,3):c.rect(5,6,14,13);c.stroke();c.beginPath();c.moveTo(5,10.5);c.lineTo(19,10.5);c.moveTo(9.5,4);c.lineTo(9.5,7.5);c.moveTo(14.5,4);c.lineTo(14.5,7.5);c.stroke();c.fillRect(8.5,13,3,3)}
+ else{c.beginPath();c.moveTo(12,18);c.bezierCurveTo(4,12.5,6.5,6,12,9);c.bezierCurveTo(17.5,6,20,12.5,12,18);c.fill()}
+ c.restore()}
+
+/* render */
+const lerp=(a,b,t)=>a+(b-a)*t;
+function render(now){
+ const t=running||mode==='demo'?Math.min(1,(now-last)/tick):1;
+ c.clearRect(0,0,W*cs,H*cs);
+ // grid dots
+ c.fillStyle='rgba(20,20,20,.08)';for(let i=0;i<W;i++)for(let j=0;j<H;j++){c.beginPath();c.arc(i*cs+cs/2,j*cs+cs/2,cs*.05,0,7);c.fill()}
+ // bads
+ bads.forEach(b=>{const x=b.x*cs,y=b.y*cs,ap=Math.min(1,(now-b.born)/250),pul=1+Math.sin(now/220)*.04;c.save();c.translate(x+cs/2,y+cs/2);c.scale(ap*pul,ap*pul);c.translate(-cs/2,-cs/2);
+  if(b.k==='voice'){c.fillStyle=PINK;rr(cs*.04,cs*.16,cs*.92,cs*.62,cs*.31);c.fill();c.beginPath();c.moveTo(cs*.18,cs*.7);c.lineTo(cs*.12,cs*.92);c.lineTo(cs*.42,cs*.76);c.fill();c.fillStyle=INK;c.beginPath();c.arc(cs*.27,cs*.47,cs*.12,0,7);c.fill();[.14,.26,.18,.3,.12].forEach((h,i)=>{rr(cs*(.46+i*.09),cs*(.47-h/2),cs*.05,cs*h,cs*.025);c.fill()})}
+  else{c.fillStyle='#E5484D';rr(cs*.1,cs*.1,cs*.8,cs*.8,cs*.26);c.fill();c.fillStyle='#fff';rr(cs*.45,cs*.24,cs*.1,cs*.32,cs*.05);c.fill();c.beginPath();c.arc(cs*.5,cs*.7,cs*.065,0,7);c.fill()}
+  c.restore()});
+ // food
+ if(food){const ap=Math.min(1,(now-food.born)/260),e=1-Math.pow(1-ap,3)*(1-ap)*0,bob=Math.sin(now/300)*cs*.04,sc=ap<1?(1.2-Math.abs(1-ap*1.2)*.2)*ap:1;const x=food.x*cs,y=food.y*cs+bob;
+  c.save();c.translate(x+cs/2,y+cs/2);c.scale(sc,sc);c.translate(-cs/2,-cs/2);c.shadowColor='rgba(40,30,80,.22)';c.shadowBlur=cs*.4;c.shadowOffsetY=cs*.12;c.fillStyle=food.c;rr(cs*.08,cs*.08,cs*.84,cs*.84,cs*.28);c.fill();c.shadowColor='transparent';c.strokeStyle='rgba(20,20,20,.1)';c.lineWidth=1;c.stroke();icon(food.k,cs*.2,cs*.2,cs*.6);c.restore()}
+ // snake path
+ const n=S.length;const pts=[];const ce=p=>[(p[0]+.5)*cs,(p[1]+.5)*cs];
+ const hd=ce(S[0]),h1=ce(S[1]);pts.push([lerp(h1[0],hd[0],t),lerp(h1[1],hd[1],t)]);
+ for(let i=1;i<n;i++)pts.push(ce(S[i]));
+ if(!grew){const tl=ce(S[n-1]),pt=ce(prevTail);pts[pts.length-1]=[lerp(pt[0],tl[0],t),lerp(pt[1],tl[1],t)];}
+ const path=()=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1])};
+ c.lineCap='round';c.lineJoin='round';
+ c.save();c.shadowColor='rgba(30,20,70,.25)';c.shadowBlur=cs*.5;c.shadowOffsetY=cs*.18;c.strokeStyle=INK;c.lineWidth=cs*.74;path();c.stroke();c.restore();
+ c.strokeStyle=LIME;c.lineWidth=cs*.36;c.setLineDash([cs*.34,cs*.46]);c.lineDashOffset=-t*cs;path();c.stroke();c.setLineDash([]);
+ c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=cs*.1;c.save();c.translate(-cs*.1,-cs*.1);path();c.stroke();c.restore();
+ // head
+ const hx=pts[0][0],hy=pts[0][1],d=dir;c.fillStyle=INK;c.beginPath();c.arc(hx,hy,cs*.44,0,7);c.fill();
+ // tongue
+ if(Math.sin(now/180)>.4&&!dead){c.strokeStyle='#E5484D';c.lineWidth=cs*.06;const tx=hx+d[0]*cs*.44,ty=hy+d[1]*cs*.44;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+d[0]*cs*.22,ty+d[1]*cs*.22);c.lineTo(tx+d[0]*cs*.32-d[1]*cs*.08,ty+d[1]*cs*.32+d[0]*cs*.08);c.moveTo(tx+d[0]*cs*.22,ty+d[1]*cs*.22);c.lineTo(tx+d[0]*cs*.32+d[1]*cs*.08,ty+d[1]*cs*.32-d[0]*cs*.08);c.stroke()}
+ const ex=d[0]*cs*.12,ey=d[1]*cs*.12,px=-d[1]*cs*.19,py=d[0]*cs*.19;
+ [[1],[-1]].forEach(([s])=>{const x=hx+ex+px*s,y=hy+ey+py*s;c.fillStyle='#fff';c.beginPath();c.arc(x,y,cs*.12,0,7);c.fill();c.fillStyle=INK;
+  if(dead){c.lineWidth=cs*.05;c.strokeStyle=INK;c.beginPath();c.moveTo(x-cs*.06,y-cs*.06);c.lineTo(x+cs*.06,y+cs*.06);c.moveTo(x+cs*.06,y-cs*.06);c.lineTo(x-cs*.06,y+cs*.06);c.stroke()}
+  else{c.beginPath();c.arc(x+d[0]*cs*.04,y+d[1]*cs*.04,cs*.06,0,7);c.fill()}});
+ // pixel smiley coins
+ parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.age++;p.x+=p.vx;p.y+=p.vy;if(p.h){p.vx=p.vx*.96+Math.sin(p.age/5)*cs*.006;p.vy*=.97}else{p.vx*=.9;p.vy=p.vy*.9+cs*.006}p.rot+=p.vr;p.life-=.022;
+  const pop=Math.min(1,p.age/6),k=(p.life<.35?p.life/.35:1)*(pop<1?pop*1.15:1),r=p.r*k;if(r<=0)return;
+  if(p.h){c.save();c.translate(p.x,p.y);c.rotate(p.rot*.4);const s2=r/12;c.scale(s2,s2);c.fillStyle=p.c===LIME?'#E5484D':PINK;c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-12,0,-8,-11,0,-5);c.bezierCurveTo(8,-11,12,0,0,8);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(-4.5,-3.5,2.2,0,7);c.fill();c.restore();return}
+  c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle='rgba(20,20,40,.14)';c.beginPath();c.arc(0,r*.14,r,0,7);c.fill();
+  c.fillStyle=p.c;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(-r*.32,-r*.36,r*.22,0,7);c.fill();
+  const u=r/5;c.fillStyle=INK;[[-2,-2],[1,-2]].forEach(q=>c.fillRect(q[0]*u,q[1]*u,u,u*1.2));[[-3,1],[-2,2],[-1,2.6],[0,2.6],[1,2],[2,1]].forEach(q=>c.fillRect(q[0]*u,q[1]*u,u,u));c.restore()});
+}
+function loop(now){
+ if(!paused&&(running||mode==='demo')&&now-last>=tick){last=now;logic()}
+ if(S)render(now);requestAnimationFrame(loop)}
+
+/* flow */
+let openS=null;
+function sheet(id){close();openS=id;$('dim').classList.add('on');$(id).classList.add('on')}
+function close(){if(openS)$(openS).classList.remove('on');openS=null;$('dim').classList.remove('on')}
+function wantPlay(){if(!player||!player.token){sheet('sh-reg');setTimeout(()=>$('em').focus(),400);return}start()}
+function start(){gameStart=performance.now();px('trackCustom','StartGame');close();scrollTo(0,0);document.body.classList.add('lock');$('app').classList.add('playing');mode='play';paused=false;setTimeout(()=>{reset();running=true;last=performance.now()+350},260)}
+function result(why,rec){
+ $('r-n').textContent=score;
+ $('r-w').textContent=score?(why+(rec?' Але це рекорд!':'')):'Ой. Буває навіть у найкращих.';
+ $('r-next').textContent=best>0?'Твій рекорд — '+best+'. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.':'Набери хоч кілька — і поборися за 3 місяці тарифу Соло.';
+ $('lb-me').textContent='Твій рекорд — '+best+'. Переможця визначимо 31 січня і напишемо на пошту.';
+ sheet('sh-res');
+ const ms=Math.round(performance.now()-gameStart);px('trackCustom','GameOver',{score:score});
+ if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
+function toDemo(){close();document.body.classList.remove('lock');$('app').classList.remove('playing');mode='demo';running=false;reset();$('b-play').textContent=best?'Ще раз':'Грати'}
+$('b-play').onclick=wantPlay;$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
+$('b-again').onclick=start;
+$('b-info').onclick=()=>{if(running)return;$('prizes').scrollIntoView({behavior:'smooth'})};
+$('b-resume').onclick=()=>{close();paused=false;last=performance.now()};
+document.querySelectorAll('.l-rules').forEach(a=>a.onclick=e=>{e.preventDefault();sheet('sh-rules')});
+$('b-rules-back').onclick=()=>{close();if(running&&paused){paused=false;last=performance.now()}};
+$('dim').onclick=()=>{const s=openS;close();if(running&&paused){paused=false;last=performance.now()}else if(s==='sh-res')toDemo()};
+$('f-reg').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim();const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);$('er').hidden=ok;if(!ok)return;const btn=e.submitter||$('f-reg').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Секунду…';
+ api('reg',{email:v,news:$('news').checked,utm:utm}).then(d=>{if(!d||!d.token)throw 0;player={token:d.token,at:Date.now()};store.set('zm_player',player);if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}px('track','Lead',{content_name:'snake'});start()}).catch(()=>{$('er').textContent='Не вдалося зберегти. Перевір інтернет і спробуй ще раз';$('er').hidden=false}).finally(()=>{btn.disabled=false;btn.textContent='Поїхали'})});
+function go(d){if(mode!=='play'||!running){if(!openS&&mode==='demo')wantPlay();return}const l=q.length?q[q.length-1]:dir;if((d[0]===l[0]&&d[1]===l[1])||(d[0]===-l[0]&&d[1]===-l[1]))return;if(q.length<3)q.push(d)}
+document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();go(b.dataset.d.split(',').map(Number))}));
+addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key]){e.preventDefault();go(m[e.key])}});
+let ts=null;const app=$('app');
+app.addEventListener('touchstart',e=>{const t=e.touches[0];ts=[t.clientX,t.clientY]},{passive:true});
+app.addEventListener('touchmove',e=>{if(!ts||mode!=='play')return;e.preventDefault();const t=e.touches[0],dx=t.clientX-ts[0],dy=t.clientY-ts[1];if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;go(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);ts=[t.clientX,t.clientY]},{passive:false});
+app.addEventListener('touchend',()=>ts=null);
+board.addEventListener('click',()=>{if(mode==='demo'&&!openS)wantPlay()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){paused=true;sheet('sh-pause')}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(mode==='demo')reset()},200)});
+if(best)$('b-play').textContent='Ще раз';
+document.fonts.ready.then(()=>{reset();requestAnimationFrame(loop)});
+$('b-claim').addEventListener('click',()=>{px('trackCustom','ClaimBonus')});
+const q2=new URLSearchParams(utm);q2.set('ref','snake');$('b-claim').href='https://app.contentpult.com.ua/?'+q2.toString();
+try{if(!localStorage.getItem('cp_cookie'))$('ck').hidden=false}catch(e){}
+$('ck-ok').onclick=()=>{try{localStorage.setItem('cp_cookie','ok')}catch(e){}$('ck').hidden=true};
+$('ck-off').onclick=()=>{try{localStorage.setItem('cp_cookie','off')}catch(e){}px('consent','revoke');$('ck').hidden=true};
+loadTop();
+})();
+</script>
+</body></html>
