@@ -109,7 +109,7 @@ details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
 .top li{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:12px 16px;font:500 20px FD;letter-spacing:-.02em}
 .top li span{font:300 18px FD;color:#6d6a61;margin-right:10px}
 .top li.me{background:var(--lime)}
-.ck{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));max-width:446px;margin:0 auto;background:var(--ink);color:#FAF6EC;border-radius:20px;padding:14px 16px;display:flex;gap:10px;align-items:center;font:400 15px/1.35 FT;z-index:80}
+.ck{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));max-width:446px;margin:0 auto;background:var(--ink);color:#FAF6EC;border-radius:20px;padding:14px 16px;display:flex;gap:10px;align-items:center;font:400 15px/1.35 FT;z-index:45}
 .ck a{color:var(--lime)}.ck button{flex:none;border-radius:99px;padding:9px 14px;font:600 15px FT;background:var(--lime);color:var(--ink)}.ck button.o{background:transparent;color:#FAF6EC;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 </style></head>
 <body>
@@ -173,15 +173,17 @@ details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
 
 <div class="sheet" id="sh-reg" role="dialog" aria-label="Реєстрація">
  <div class="grab"></div>
- <h2>хто <b>грає?</b></h2>
- <p class="lead">Сюди прийде твій 21 день content.pult і місце в рейтингу.</p>
+ <div class="res-n" id="g-n">0</div>
+ <div class="res-w" id="g-w">Заплуталась у дедлайнах.</div>
+ <p class="lead">Лиши пошту — результат піде в рейтинг, а 21 день content.pult стане твоїм.</p>
  <form id="f-reg" novalidate>
   <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="пошта" aria-label="Пошта">
   <span class="err" id="er" hidden>Перевір пошту — щось не так</span>
   <label class="chk"><input type="checkbox" id="news">Хочу отримувати новини й пропозиції content.pult</label>
-  <button class="btn" type="submit">Поїхали</button>
-  <p class="legal">Тиснучи «Поїхали», погоджуєшся з <a href="#" class="l-rules">правилами гри</a> і <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>
+  <button class="btn" type="submit">Зберегти й забрати 21 день</button>
+  <p class="legal">Тиснучи кнопку, погоджуєшся з <a href="#" class="l-rules">правилами гри</a> і <a href="https://app.contentpult.com.ua/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>
  </form>
+ <div class="row"><button class="btn alt" id="b-guest">Грати без рейтингу</button></div>
 </div>
 
 <div class="sheet" id="sh-res" role="dialog" aria-label="Результат">
@@ -335,26 +337,31 @@ function loop(now){
 let openS=null;
 function sheet(id){close();openS=id;$('dim').classList.add('on');$(id).classList.add('on')}
 function close(){if(openS)$(openS).classList.remove('on');openS=null;$('dim').classList.remove('on')}
-function wantPlay(){if(!player||!player.token){sheet('sh-reg');setTimeout(()=>$('em').focus(),400);return}start()}
+function wantPlay(){start()}
+let pend=null;
 function start(){gameStart=performance.now();px('trackCustom','StartGame');close();scrollTo(0,0);document.body.classList.add('lock');$('app').classList.add('playing');mode='play';paused=false;setTimeout(()=>{reset();running=true;last=performance.now()+350},260)}
 function result(why,rec){
+ const ms=Math.round(performance.now()-gameStart);px('trackCustom','GameOver',{score:score});
+ const w=score?(why+(rec?' Але це рекорд!':'')):'Ой. Буває навіть у найкращих.';
+ if(!player||!player.token){pend={score:score,ms:ms,why:w};$('g-n').textContent=score;$('g-w').textContent=w;sheet('sh-reg');return}
+ showRes(score,w,ms)}
+function showRes(score,w,ms){
  $('r-n').textContent=score;
- $('r-w').textContent=score?(why+(rec?' Але це рекорд!':'')):'Ой. Буває навіть у найкращих.';
+ $('r-w').textContent=w;
  $('r-next').textContent=best>0?'Твій рекорд — '+best+'. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.':'Набери хоч кілька — і поборися за 3 місяці тарифу Соло.';
  $('lb-me').textContent='Твій рекорд — '+best+'. Переможця визначимо 31 січня і напишемо на пошту.';
  sheet('sh-res');
- const ms=Math.round(performance.now()-gameStart);px('trackCustom','GameOver',{score:score});
  if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
 function toDemo(){close();document.body.classList.remove('lock');$('app').classList.remove('playing');mode='demo';running=false;reset();$('b-play').textContent=best?'Ще раз':'Грати'}
 $('b-play').onclick=wantPlay;$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
-$('b-again').onclick=start;
+$('b-again').onclick=start;$('b-guest').onclick=start;
 $('b-info').onclick=()=>{if(running)return;$('prizes').scrollIntoView({behavior:'smooth'})};
 $('b-resume').onclick=()=>{close();paused=false;last=performance.now()};
 document.querySelectorAll('.l-rules').forEach(a=>a.onclick=e=>{e.preventDefault();sheet('sh-rules')});
 $('b-rules-back').onclick=()=>{close();if(running&&paused){paused=false;last=performance.now()}};
-$('dim').onclick=()=>{const s=openS;close();if(running&&paused){paused=false;last=performance.now()}else if(s==='sh-res')toDemo()};
+$('dim').onclick=()=>{const s=openS;close();if(running&&paused){paused=false;last=performance.now()}else if(s==='sh-res'||s==='sh-reg')toDemo()};
 $('f-reg').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim();const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);$('er').hidden=ok;if(!ok)return;const btn=e.submitter||$('f-reg').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Секунду…';
- api('reg',{email:v,news:$('news').checked,utm:utm}).then(d=>{if(!d||!d.token)throw 0;player={token:d.token,at:Date.now()};store.set('zm_player',player);if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}px('track','Lead',{content_name:'snake'});start()}).catch(()=>{$('er').textContent='Не вдалося зберегти. Перевір інтернет і спробуй ще раз';$('er').hidden=false}).finally(()=>{btn.disabled=false;btn.textContent='Поїхали'})});
+ api('reg',{email:v,news:$('news').checked,utm:utm}).then(d=>{if(!d||!d.token)throw 0;player={token:d.token,at:Date.now()};store.set('zm_player',player);if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}px('track','Lead',{content_name:'snake'});const g=pend;pend=null;if(g)showRes(g.score,g.why,g.ms);else start()}).catch(()=>{$('er').textContent='Не вдалося зберегти. Перевір інтернет і спробуй ще раз';$('er').hidden=false}).finally(()=>{btn.disabled=false;btn.textContent='Зберегти й забрати 21 день'})});
 function go(d){if(mode!=='play'||!running){if(!openS&&mode==='demo')wantPlay();return}const l=q.length?q[q.length-1]:dir;if((d[0]===l[0]&&d[1]===l[1])||(d[0]===-l[0]&&d[1]===-l[1]))return;if(q.length<3)q.push(d)}
 document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();go(b.dataset.d.split(',').map(Number))}));
 addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key]){e.preventDefault();go(m[e.key])}});
@@ -368,7 +375,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(mod
 if(best)$('b-play').textContent='Ще раз';
 document.fonts.ready.then(()=>{reset();requestAnimationFrame(loop)});
 $('b-claim').addEventListener('click',()=>{px('trackCustom','ClaimBonus')});
-const q2=new URLSearchParams(utm);q2.set('ref','snake');$('b-claim').href='https://app.contentpult.com.ua/?'+q2.toString();
+const claimHref=()=>{const q2=new URLSearchParams(utm);q2.set('plan','trial');q2.set('ref','snake');if(player&&player.token)q2.set('snake',player.token);return 'https://app.contentpult.com.ua/buy?'+q2.toString()};$('b-claim').href=claimHref();$('b-claim').addEventListener('click',function(){this.href=claimHref()},true);
 try{if(!localStorage.getItem('cp_cookie'))$('ck').hidden=false}catch(e){}
 $('ck-ok').onclick=()=>{try{localStorage.setItem('cp_cookie','ok')}catch(e){}$('ck').hidden=true};
 $('ck-off').onclick=()=>{try{localStorage.setItem('cp_cookie','off')}catch(e){}px('consent','revoke');$('ck').hidden=true};
