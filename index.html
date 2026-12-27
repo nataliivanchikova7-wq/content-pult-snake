@@ -71,7 +71,7 @@ input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .legal{font:400 15px/1.4 FT;color:#6d6a61;margin-top:4px}
 .legal a{color:inherit}
 .err{color:#b1222b;font:600 16px FT}
-.res-n{font:500 120px/.8 FD;letter-spacing:-.065em}
+.recb{display:flex;flex-direction:column;gap:6px;background:#141414;color:#DBF07A;border-radius:26px;padding:18px 22px;margin:8px 0 18px;animation:recIn .7s cubic-bezier(.2,1.5,.4,1)}.recb[hidden]{display:none}.recb b{font:500 38px/1 FD;letter-spacing:-.035em}.recb span{font:400 18px/1.3 FT;color:#fff}.recb span:empty{display:none}@keyframes recIn{0%{transform:scale(.6) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}.cf{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}.cf i{position:absolute;top:-24px;width:9px;height:16px;border-radius:3px;animation:cfall 2s cubic-bezier(.25,.6,.45,1) forwards}@keyframes cfall{to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.cf{display:none}.recb{animation:none}}.res-n{font:500 120px/.8 FD;letter-spacing:-.065em}
 .res-w{font:300 30px/1.05 FD;letter-spacing:-.035em;margin-top:10px}
 .gift{margin-top:22px;border-radius:26px;background:var(--lime);padding:20px 22px}
 .gift b{display:block;font:500 34px/1 FD;letter-spacing:-.04em}
@@ -188,7 +188,7 @@ details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
 
 <div class="sheet" id="sh-res" role="dialog" aria-label="Результат">
  <div class="grab"></div>
- <div class="res-n" id="r-n">0</div>
+ <div class="recb" id="r-rec" hidden><b>Новий рекорд!</b><span id="r-rec-s"></span><span id="r-rec-r"></span></div><div class="res-n" id="r-n">0</div>
  <div class="res-w" id="r-w">Заплуталась у дедлайнах.</div>
  <div class="gift"><b>21 день content.pult — твій</b><span>Зареєструйся з цією поштою — пробний період стане 21 день. Уже на пробному? Додамо 7 днів.</span></div>
  <p class="next" id="r-next"></p><div class="rlb"><h4>Загальний рейтинг</h4><ol class="lbt" id="top2"></ol></div>
@@ -271,8 +271,11 @@ function logic(){
   newFood()}
  else S.pop();
 }
+let prevBest=0,lastRec=false;
+function recPop(s){const el=$('r-rec');if(!el)return;if(!lastRec){el.hidden=true;return}lastRec=false;el.hidden=false;el.style.animation='none';el.offsetWidth;el.style.animation='';$('r-rec-s').textContent=prevBest?'Було '+prevBest+' — стало '+s+'. Так тримати.':'Твій перший рекорд — уже в рейтингу.';$('r-rec-r').textContent='';confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(e){}}
+function confetti(){const d=document.createElement('div');d.className='cf';const C=['#DBF07A','#F4A3C0','#C8E1FF','#D8D7FC','#141414'];for(let i=0;i<48;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.background=C[i%C.length];p.style.setProperty('--x',((Math.random()-.5)*180)+'px');p.style.setProperty('--r',(Math.random()*900-450)+'deg');p.style.animationDelay=(Math.random()*.5)+'s';p.style.animationDuration=(1.5+Math.random()*1)+'s';if(i%3===0){p.style.width='12px';p.style.height='12px';p.style.borderRadius='50%'}d.append(p)}document.body.append(d);setTimeout(()=>d.remove(),3400)}
 function die(why){dead=true;deadAt=performance.now();running=false;board.classList.add('shake');setTimeout(()=>board.classList.remove('shake'),400);try{navigator.vibrate&&navigator.vibrate([40,40,90])}catch(e){}
- let rec=false;if(score>best){best=score;rec=true;store.set('zm_best',best);updRec()}
+ let rec=false;prevBest=best;if(score>best){best=score;rec=true;store.set('zm_best',best);updRec()}
  setTimeout(()=>result(why,rec),650)}
 
 /* particles & toasts */
@@ -341,18 +344,18 @@ function close(){if(openS)$(openS).classList.remove('on');openS=null;$('dim').cl
 function wantPlay(){start()}
 let pend=null;
 function start(){gameStart=performance.now();px('trackCustom','StartGame');close();scrollTo(0,0);document.body.classList.add('lock');$('app').classList.add('playing');mode='play';paused=false;setTimeout(()=>{reset();running=true;last=performance.now()+350},260)}
-function result(why,rec){
+function result(why,rec){lastRec=!!rec&&score>0;
  const ms=Math.round(performance.now()-gameStart);px('trackCustom','GameOver',{score:score});
- const w=score?(why+(rec?' Але це рекорд!':'')):'Ой. Буває навіть у найкращих.';
+ const w=score?(why+''):'Ой. Буває навіть у найкращих.';
  if(!player||!player.token){pend={score:score,ms:ms,why:w};$('g-n').textContent=score;$('g-w').textContent=w;sheet('sh-reg');return}
  showRes(score,w,ms)}
 function showRes(score,w,ms){
  $('r-n').textContent=score;
- $('r-w').textContent=w;
+ $('r-w').textContent=w;recPop(score);
  $('r-next').textContent=best>0?'Твій рекорд — '+best+'. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.':'Набери хоч кілька — і поборися за 3 місяці тарифу Соло.';
  $('lb-me').textContent='Твій рекорд — '+best+'. Переможця визначимо 31 січня і напишемо на пошту.';
  sheet('sh-res');
- if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;store.set('zm_rank',rank);updRec();if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
+ if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;store.set('zm_rank',rank);updRec();if($('r-rec')&&!$('r-rec').hidden&&rank)$('r-rec-r').textContent=rank===1?'І ти №1 у рейтингу!':'Тепер ти №'+rank+' у загальному рейтингу.';if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
 function toDemo(){close();document.body.classList.remove('lock');$('app').classList.remove('playing');mode='demo';running=false;reset();$('b-play').textContent=best?'Ще раз':'Грати'}
 $('b-play').onclick=wantPlay;$('b-lb').onclick=()=>{if(running)return;drawTop();sheet('sh-lb');loadTop()};$('b-lb-play').onclick=()=>{close();setTimeout(wantPlay,200)};$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
 $('b-again').onclick=start;$('b-guest').onclick=start;
