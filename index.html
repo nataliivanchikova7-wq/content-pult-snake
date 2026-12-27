@@ -308,7 +308,7 @@ function render(now){
  const n=S.length;const pts=[];const ce=p=>[(p[0]+.5)*cs,(p[1]+.5)*cs];
  const hd=ce(S[0]);let h1=ce(S[1]);if(Math.abs(h1[0]-hd[0])>cs*1.5||Math.abs(h1[1]-hd[1])>cs*1.5)h1=[hd[0]-dir[0]*cs,hd[1]-dir[1]*cs];pts.push([lerp(h1[0],hd[0],t),lerp(h1[1],hd[1],t)]);
  for(let i=1;i<n;i++)pts.push(ce(S[i]));
- if(!grew){const tl=ce(S[n-1]),pt=ce(prevTail);if(Math.abs(pt[0]-tl[0])<=cs*1.5&&Math.abs(pt[1]-tl[1])<=cs*1.5)pts[pts.length-1]=[lerp(pt[0],tl[0],t),lerp(pt[1],tl[1],t)];}
+ if(!grew){const tl=ce(S[n-1]),pt=ce(prevTail);if(Math.abs(pt[0]-tl[0])<=cs*1.5&&Math.abs(pt[1]-tl[1])<=cs*1.5)pts.push([lerp(pt[0],tl[0],t),lerp(pt[1],tl[1],t)]);}
  const path=()=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(Math.abs(a[0]-b[0])>cs*1.5||Math.abs(a[1]-b[1])>cs*1.5)c.moveTo(b[0],b[1]);else c.lineTo(b[0],b[1])}};
  c.lineCap='round';c.lineJoin='round';
  c.save();c.shadowColor='rgba(30,20,70,.25)';c.shadowBlur=cs*.5;c.shadowOffsetY=cs*.18;c.strokeStyle=INK;c.lineWidth=cs*.74;path();c.stroke();c.restore();
@@ -331,7 +331,7 @@ function render(now){
   const u=r/5;c.fillStyle=INK;[[-2,-2],[1,-2]].forEach(q=>c.fillRect(q[0]*u,q[1]*u,u,u*1.2));[[-3,1],[-2,2],[-1,2.6],[0,2.6],[1,2],[2,1]].forEach(q=>c.fillRect(q[0]*u,q[1]*u,u,u));c.restore()});
 }
 function loop(now){
- if(!paused&&(running||mode==='demo')&&now-last>=tick){last=now;logic()}
+ if(!paused&&(running||mode==='demo')&&now-last>=tick){last=(now-last<tick*2)?last+tick:now;logic()}
  if(S)render(now);requestAnimationFrame(loop)}
 
 /* flow */
