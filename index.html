@@ -71,7 +71,7 @@ input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .legal{font:400 15px/1.4 FT;color:#6d6a61;margin-top:4px}
 .legal a{color:inherit}
 .err{color:#b1222b;font:600 16px FT}
-.recb{display:flex;flex-direction:column;gap:6px;background:#141414;color:#DBF07A;border-radius:26px;padding:18px 22px;margin:8px 0 18px;animation:recIn .7s cubic-bezier(.2,1.5,.4,1)}.recb[hidden]{display:none}.recb b{font:500 38px/1 FD;letter-spacing:-.035em}.recb span{font:400 18px/1.3 FT;color:#fff}.recb span:empty{display:none}@keyframes recIn{0%{transform:scale(.6) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}.cf{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}.cf i{position:absolute;top:-24px;width:9px;height:16px;border-radius:3px;animation:cfall 2s cubic-bezier(.25,.6,.45,1) forwards}@keyframes cfall{to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.cf{display:none}.recb{animation:none}}.res-n{font:500 120px/.8 FD;letter-spacing:-.065em}
+.recb{display:flex;flex-direction:column;gap:6px;background:#141414;color:#DBF07A;border-radius:26px;padding:18px 22px;margin:8px 0 18px;animation:recIn .7s cubic-bezier(.2,1.5,.4,1)}.recb[hidden]{display:none}.recb b{font:500 38px/1 FD;letter-spacing:-.035em}.recb span{font:400 18px/1.3 FT;color:#fff}.recb span:empty{display:none}@keyframes recIn{0%{transform:scale(.6) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}.cf{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}.cf i{position:absolute;top:-24px;width:9px;height:16px;border-radius:3px;animation:cfall 2s cubic-bezier(.25,.6,.45,1) forwards}@keyframes cfall{to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.cf{display:none}.recb{animation:none}}.shr{margin:18px 0 4px;display:flex;flex-direction:column;gap:14px}.shr[hidden],.shr img[hidden]{display:none}.shr img{width:54%;align-self:center;border-radius:22px;box-shadow:0 22px 44px -18px rgba(40,30,90,.4);transform:rotate(-2.5deg);animation:cardIn .7s cubic-bezier(.2,1.4,.4,1)}@keyframes cardIn{0%{transform:translateY(30px) rotate(-10deg) scale(.8);opacity:0}100%{transform:rotate(-2.5deg);opacity:1}}.btn.shb{background:var(--lime);color:var(--ink)}.res-n{font:500 120px/.8 FD;letter-spacing:-.065em}
 .res-w{font:300 30px/1.05 FD;letter-spacing:-.035em;margin-top:10px}
 .gift{margin-top:22px;border-radius:26px;background:var(--lime);padding:20px 22px}
 .gift b{display:block;font:500 34px/1 FD;letter-spacing:-.04em}
@@ -190,7 +190,7 @@ details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
  <div class="grab"></div>
  <div class="recb" id="r-rec" hidden><b>Новий рекорд!</b><span id="r-rec-s"></span><span id="r-rec-r"></span></div><div class="res-n" id="r-n">0</div>
  <div class="res-w" id="r-w">Заплуталась у дедлайнах.</div>
- <div class="gift"><b>21 день content.pult — твій</b><span>Зареєструйся з цією поштою — пробний період стане 21 день. Уже на пробному? Додамо 7 днів.</span></div>
+ <div class="shr" id="r-shr" hidden><img id="r-card" alt="Картка рекорду для сторіс" hidden><button class="btn shb" id="b-share" type="button">Похвалитись у сторіс</button></div><div class="gift"><b>21 день content.pult — твій</b><span>Зареєструйся з цією поштою — пробний період стане 21 день. Уже на пробному? Додамо 7 днів.</span></div>
  <p class="next" id="r-next"></p><div class="rlb"><h4>Загальний рейтинг</h4><ol class="lbt" id="top2"></ol></div>
  <div class="row"><a class="btn" id="b-claim" href="https://app.contentpult.com.ua/?ref=snake" target="_blank" rel="noopener">Забрати 21 день</a><button class="btn alt" id="b-again">Ще раз — за рекордом</button></div>
 </div>
@@ -272,8 +272,35 @@ function logic(){
  else S.pop();
 }
 let prevBest=0,lastRec=false;
-function recPop(s){const el=$('r-rec');if(!el)return;if(!lastRec){el.hidden=true;return}lastRec=false;el.hidden=false;el.style.animation='none';el.offsetWidth;el.style.animation='';$('r-rec-s').textContent=prevBest?'Було '+prevBest+' — стало '+s+'. Так тримати.':'Твій перший рекорд — уже в рейтингу.';$('r-rec-r').textContent='';confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(e){}}
+function recPop(s){shareUI(s,lastRec);const el=$('r-rec');if(!el)return;if(!lastRec){el.hidden=true;return}lastRec=false;el.hidden=true;el.style.animation='none';el.offsetWidth;el.style.animation='';$('r-rec-s').textContent=prevBest?'Було '+prevBest+' — стало '+s+'. Так тримати.':'Твій перший рекорд — уже в рейтингу.';$('r-rec-r').textContent='';confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(e){}}
 function confetti(){const d=document.createElement('div');d.className='cf';const C=['#DBF07A','#F4A3C0','#C8E1FF','#D8D7FC','#141414'];for(let i=0;i<48;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.background=C[i%C.length];p.style.setProperty('--x',((Math.random()-.5)*180)+'px');p.style.setProperty('--r',(Math.random()*900-450)+'deg');p.style.animationDelay=(Math.random()*.5)+'s';p.style.animationDuration=(1.5+Math.random()*1)+'s';if(i%3===0){p.style.width='12px';p.style.height='12px';p.style.borderRadius='50%'}d.append(p)}document.body.append(d);setTimeout(()=>d.remove(),3400)}
+let shS=0,shRec=false;
+function shareUI(s,rec){shS=s;shRec=!!rec;const b=$('r-shr');if(!b)return;b.hidden=!s;$('b-share').textContent=rec?'Похвалитись у сторіс':'Поділитись у сторіс';const im=$('r-card');im.hidden=!rec;if(rec)shareRefresh()}
+function shareRefresh(){if(!shRec||!$('r-card'))return;drawCard().then(k=>{$('r-card').src=k.toDataURL('image/jpeg',.86)}).catch(()=>{})}
+function rr2(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+async function drawCard(){try{await document.fonts.ready}catch(e){}const W2=1080,H2=1920,k=document.createElement('canvas');k.width=W2;k.height=H2;const g=k.getContext('2d');
+ let gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,'#C8E1FF');gr.addColorStop(.55,'#D8D7FC');gr.addColorStop(1,'#F4DDE6');g.fillStyle=gr;g.fillRect(0,0,W2,H2);
+ const lg=document.querySelector('.top img');if(lg&&lg.complete&&lg.naturalWidth){const h=70,w=h*lg.naturalWidth/lg.naturalHeight;g.drawImage(lg,72,84,w,h)}
+ g.fillStyle=INK;g.textBaseline='alphabetic';g.font='300 50px FD';g.textAlign='right';g.fillText('змійка SMM-ника',W2-72,136);g.textAlign='left';
+ g.font='300 92px FD';g.fillText('моя змійка',72,340);
+ const sz=String(shS).length>2?440:600;g.font='500 '+sz+'px FD';g.fillText(String(shS),56,340+sz*.86);
+ if(typeof rank==='number'&&rank>0){const tx='№'+rank+' у рейтингу';g.font='500 44px FT';const tw=g.measureText(tx).width;g.fillStyle='#fff';rr2(g,72,1000-62,tw+64,84,42);g.fill();g.fillStyle=INK;g.fillText(tx,104,1000-6)}
+ const bx=72,by=1060,bw=W2-144,bh=430;g.save();g.shadowColor='rgba(40,30,90,.18)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#FAF6EC';rr2(g,bx,by,bw,bh,64);g.fill();g.restore();
+ const cs2=84,ox=(W2-10*cs2)/2,oy=by+(bh-3*cs2)/2;g.fillStyle='rgba(20,20,20,.08)';for(let i=0;i<10;i++)for(let j=-1;j<4;j++){g.beginPath();g.arc(ox+i*cs2+cs2/2,oy+j*cs2+cs2/2,5,0,7);g.fill()}
+ const cells=[[0,2],[1,2],[2,2],[3,2],[3,1],[4,1],[5,1],[5,0],[6,0],[7,0],[8,0]];const P=cells.map(p=>[ox+(p[0]+.5)*cs2,oy+(p[1]+.5)*cs2]);
+ const fx=ox+9*cs2,fy=oy;g.save();g.shadowColor='rgba(40,30,80,.22)';g.shadowBlur=30;g.shadowOffsetY=10;g.fillStyle=LIME;rr2(g,fx+8,fy+8,cs2-16,cs2-16,22);g.fill();g.restore();g.fillStyle=INK;[[0,0],[1,0],[0,1],[1,1]].forEach(q=>{rr2(g,fx+24+q[0]*20,fy+24+q[1]*20,15,15,4);g.fill()});
+ const path=()=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1])};g.lineCap='round';g.lineJoin='round';
+ g.save();g.shadowColor='rgba(30,20,70,.28)';g.shadowBlur=40;g.shadowOffsetY=16;g.strokeStyle=INK;g.lineWidth=cs2*.74;path();g.stroke();g.restore();
+ g.strokeStyle=LIME;g.lineWidth=cs2*.36;g.setLineDash([cs2*.42,cs2*.58]);g.lineDashOffset=cs2*.3;path();g.stroke();g.setLineDash([]);
+ const H0=P[P.length-1];g.fillStyle=INK;g.beginPath();g.arc(H0[0],H0[1],cs2*.44,0,7);g.fill();
+ g.strokeStyle='#E5484D';g.lineWidth=6;const tx0=H0[0]+cs2*.44;g.beginPath();g.moveTo(tx0,H0[1]);g.lineTo(tx0+18,H0[1]);g.lineTo(tx0+27,H0[1]-8);g.moveTo(tx0+18,H0[1]);g.lineTo(tx0+27,H0[1]+8);g.stroke();
+ [-1,1].forEach(s=>{const ex=H0[0]+cs2*.12,ey=H0[1]+s*cs2*.19;g.fillStyle='#fff';g.beginPath();g.arc(ex,ey,cs2*.12,0,7);g.fill();g.fillStyle=INK;g.beginPath();g.arc(ex+cs2*.04,ey,cs2*.06,0,7);g.fill()});
+ g.fillStyle=INK;g.font='500 150px FD';g.fillText('Поб\u2019єш?',64,1690);
+ const url='snake.contentpult.com.ua';g.font='600 42px FT';const uw=g.measureText(url).width;g.fillStyle=INK;rr2(g,72,1740,uw+80,92,46);g.fill();g.fillStyle=LIME;g.fillText(url,112,1800);
+ return k}
+async function doShare(){const b=$('b-share');b.disabled=true;try{const k=await drawCard();const blob=await new Promise(r=>k.toBlob(r,'image/png'));const f=new File([blob],'zmiyka-'+shS+'.png',{type:'image/png'});px('trackCustom','ShareCard',{score:shS});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Моя змійка — '+shS+'. Поб\u2019єш? snake.contentpult.com.ua'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}finally{b.disabled=false}}
 function die(why){dead=true;deadAt=performance.now();running=false;board.classList.add('shake');setTimeout(()=>board.classList.remove('shake'),400);try{navigator.vibrate&&navigator.vibrate([40,40,90])}catch(e){}
  let rec=false;prevBest=best;if(score>best){best=score;rec=true;store.set('zm_best',best);updRec()}
  setTimeout(()=>result(why,rec),650)}
@@ -355,9 +382,9 @@ function showRes(score,w,ms){
  $('r-next').textContent=best>0?'Твій рекорд — '+best+'. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.':'Набери хоч кілька — і поборися за 3 місяці тарифу Соло.';
  $('lb-me').textContent='Твій рекорд — '+best+'. Переможця визначимо 31 січня і напишемо на пошту.';
  sheet('sh-res');
- if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;store.set('zm_rank',rank);updRec();if($('r-rec')&&!$('r-rec').hidden&&rank)$('r-rec-r').textContent=rank===1?'І ти №1 у рейтингу!':'Тепер ти №'+rank+' у загальному рейтингу.';if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
+ if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;store.set('zm_rank',rank);updRec();shareRefresh();if($('r-rec')&&!$('r-rec').hidden&&rank)$('r-rec-r').textContent=rank===1?'І ти №1 у рейтингу!':'Тепер ти №'+rank+' у загальному рейтингу.';if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
 function toDemo(){close();document.body.classList.remove('lock');$('app').classList.remove('playing');mode='demo';running=false;reset();$('b-play').textContent=best?'Ще раз':'Грати'}
-$('b-play').onclick=wantPlay;$('b-lb').onclick=()=>{if(running)return;drawTop();sheet('sh-lb');loadTop()};$('b-lb-play').onclick=()=>{close();setTimeout(wantPlay,200)};$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
+$('b-play').onclick=wantPlay;$('b-share').onclick=doShare;$('b-lb').onclick=()=>{if(running)return;drawTop();sheet('sh-lb');loadTop()};$('b-lb-play').onclick=()=>{close();setTimeout(wantPlay,200)};$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
 $('b-again').onclick=start;$('b-guest').onclick=start;
 $('b-info').onclick=()=>{if(running)return;$('prizes').scrollIntoView({behavior:'smooth'})};
 $('b-resume').onclick=()=>{close();paused=false;last=performance.now()};
