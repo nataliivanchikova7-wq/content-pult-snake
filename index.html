@@ -191,7 +191,7 @@ details p{padding:0 0 16px;font-size:17px;color:#3d3b35}
  <div class="res-n" id="r-n">0</div>
  <div class="res-w" id="r-w">Заплуталась у дедлайнах.</div>
  <div class="gift"><b>21 день content.pult — твій</b><span>Зареєструйся з цією поштою — пробний період стане 21 день. Уже на пробному? Додамо 7 днів.</span></div>
- <p class="next" id="r-next"></p><div class="rlb"><h4>Рейтинг</h4><ol class="lbt" id="top2"></ol></div>
+ <p class="next" id="r-next"></p><div class="rlb"><h4>Загальний рейтинг</h4><ol class="lbt" id="top2"></ol></div>
  <div class="row"><a class="btn" id="b-claim" href="https://app.contentpult.com.ua/?ref=snake" target="_blank" rel="noopener">Забрати 21 день</a><button class="btn alt" id="b-again">Ще раз — за рекордом</button></div>
 </div>
 
@@ -233,9 +233,9 @@ const API='https://poffysbkvmviodrcqscn.supabase.co/functions/v1/snake';
 const px=(t,ev,p)=>{try{window.fbq&&fbq(t,ev,p||{})}catch(e){}};
 const utm=(()=>{const q=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(k=>{if(q.get(k))o[k]=q.get(k)});if(Object.keys(o).length)store.set('zm_utm',o);return store.get('zm_utm',{})})();
 async function api(a,b){const r=await fetch(API+'?a='+a,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return r.json()}
-let rank=null,gameStart=0;
-let LEAD=0,TOP=[];function drawTop(){[['top',10],['top2',5],['top3',10]].forEach(([id,n])=>{const ol=$(id);if(!ol)return;ol.innerHTML='';if(!TOP.length){const li=document.createElement('li');li.className='empty';li.textContent='Поки порожньо. Будь першим.';ol.append(li);return}TOP.slice(0,n).forEach((x,k)=>{const li=document.createElement('li');if(typeof rank==='number'&&rank===k+1)li.className='me';const a=document.createElement('b');const sp=document.createElement('span');sp.textContent=k+1;a.append(sp,x.n);const s=document.createElement('b');s.textContent=x.s;li.append(a,s);ol.append(li)})})}async function loadTop(){try{const d=await api('top');TOP=d.top||[];LEAD=TOP[0]?TOP[0].s:0;drawTop();updRec()}catch(e){}}
-function updRec(){$('rec').innerHTML='рекорд '+best+'<span>'+(LEAD?'лідер — '+LEAD:'до 31 січня')+'</span>'}updRec();
+let rank=store.get('zm_rank',null),gameStart=0;
+let LEAD=0,TOP=[];function drawTop(){[['top',10],['top2',10],['top3',10]].forEach(([id,n])=>{const ol=$(id);if(!ol)return;ol.innerHTML='';if(!TOP.length){const li=document.createElement('li');li.className='empty';li.textContent='Поки порожньо. Будь першим.';ol.append(li);return}TOP.slice(0,n).forEach((x,k)=>{const li=document.createElement('li');if(typeof rank==='number'&&rank===k+1)li.className='me';const a=document.createElement('b');const sp=document.createElement('span');sp.textContent=k+1;a.append(sp,x.n);const s=document.createElement('b');s.textContent=x.s;li.append(a,s);ol.append(li)});if(typeof rank==='number'&&rank>n&&best>0){const li=document.createElement('li');li.className='me';const a=document.createElement('b');const sp=document.createElement('span');sp.textContent=rank;a.append(sp,'ти');const s=document.createElement('b');s.textContent=best;li.append(a,s);ol.append(li)}})}async function loadTop(){try{const d=await api('top');TOP=d.top||[];LEAD=TOP[0]?TOP[0].s:0;drawTop();updRec()}catch(e){}}
+function updRec(){$('rec').innerHTML='рекорд '+best+'<span>'+(rank?'№'+rank+' у рейтингу':'до 31 січня')+'</span>'}updRec();
 
 /* canvas setup */
 const cv=$('cv'),c=cv.getContext('2d'),board=$('board');
@@ -352,7 +352,7 @@ function showRes(score,w,ms){
  $('r-next').textContent=best>0?'Твій рекорд — '+best+'. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.':'Набери хоч кілька — і поборися за 3 місяці тарифу Соло.';
  $('lb-me').textContent='Твій рекорд — '+best+'. Переможця визначимо 31 січня і напишемо на пошту.';
  sheet('sh-res');
- if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
+ if(player&&player.token){api('score',{token:player.token,score:score,ms:ms}).then(d=>{if(d&&typeof d.best==='number'){if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}rank=d.rank;store.set('zm_rank',rank);updRec();if(rank){$('r-next').textContent='Твій рекорд — '+d.best+', це №'+rank+' у рейтингу. Найдовша змійка до 31 січня забирає 3 місяці тарифу Соло.';$('lb-me').textContent='Твій рекорд — '+d.best+', №'+rank+' у рейтингу. Переможця визначимо 31 січня і напишемо на пошту.'}loadTop()}}).catch(()=>{})}}
 function toDemo(){close();document.body.classList.remove('lock');$('app').classList.remove('playing');mode='demo';running=false;reset();$('b-play').textContent=best?'Ще раз':'Грати'}
 $('b-play').onclick=wantPlay;$('b-lb').onclick=()=>{if(running)return;drawTop();sheet('sh-lb');loadTop()};$('b-lb-play').onclick=()=>{close();setTimeout(wantPlay,200)};$('b-up').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(wantPlay,350)};
 $('b-again').onclick=start;$('b-guest').onclick=start;
