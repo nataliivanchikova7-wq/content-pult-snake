@@ -48,11 +48,11 @@ h1 b{font-weight:500}
 .cta{flex:none;margin-top:16px;height:64px;border-radius:99px;background:var(--ink);color:var(--lime);font:500 24px FD;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .cta:active{transform:scale(.97)}
 .playing .cta{display:none}
-.pad{flex:none;display:none;grid-template-columns:repeat(3,66px);grid-template-rows:repeat(2,54px);gap:8px;justify-content:center;margin-top:12px}
+.pad{flex:none;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,74px);gap:10px;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none}
 .playing .pad{display:grid}
 .pad button{border-radius:20px;background:rgba(255,255,255,.66);display:grid;place-items:center;box-shadow:0 6px 16px rgba(60,40,110,.1)}
-.pad button:active{background:#fff;transform:scale(.94)}
-.pad svg{width:26px;height:26px}
+.pad button{-webkit-tap-highlight-color:transparent;touch-action:none}.pad button:active,.pad button.hit{background:#fff;transform:scale(.95)}
+.pad svg{width:30px;height:30px}
 .pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 /* sheets */
 .dim{position:fixed;inset:0;background:rgba(30,25,50,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
@@ -364,7 +364,7 @@ $('dim').onclick=()=>{const s=openS;close();if(running&&paused){paused=false;las
 $('f-reg').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim();const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);$('er').hidden=ok;if(!ok)return;const btn=e.submitter||$('f-reg').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Секунду…';
  api('reg',{email:v,news:$('news').checked,utm:utm}).then(d=>{if(!d||!d.token)throw 0;player={token:d.token,at:Date.now()};store.set('zm_player',player);if(d.best>best){best=d.best;store.set('zm_best',best);updRec()}px('track','Lead',{content_name:'snake'});const g=pend;pend=null;if(g)showRes(g.score,g.why,g.ms);else start()}).catch(()=>{$('er').textContent='Не вдалося зберегти. Перевір інтернет і спробуй ще раз';$('er').hidden=false}).finally(()=>{btn.disabled=false;btn.textContent='Зберегти й забрати 21 день'})});
 function go(d){if(mode!=='play'||!running){if(!openS&&mode==='demo')wantPlay();return}const l=q.length?q[q.length-1]:dir;if((d[0]===l[0]&&d[1]===l[1])||(d[0]===-l[0]&&d[1]===-l[1]))return;if(q.length<3)q.push(d)}
-document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();go(b.dataset.d.split(',').map(Number))}));
+document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),140);go(b.dataset.d.split(',').map(Number))}));
 addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key]){e.preventDefault();go(m[e.key])}});
 let ts=null;const app=$('app');
 app.addEventListener('touchstart',e=>{const t=e.touches[0];ts=[t.clientX,t.clientY]},{passive:true});
