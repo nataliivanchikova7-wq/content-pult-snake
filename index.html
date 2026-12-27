@@ -295,11 +295,11 @@ async function drawCard(){try{await document.fonts.ready}catch(e){}const W2=1080
  const H0=P[P.length-1];g.fillStyle=INK;g.beginPath();g.arc(H0[0],H0[1],cs2*.44,0,7);g.fill();
  g.strokeStyle='#E5484D';g.lineWidth=6;const tx0=H0[0]+cs2*.44;g.beginPath();g.moveTo(tx0,H0[1]);g.lineTo(tx0+18,H0[1]);g.lineTo(tx0+27,H0[1]-8);g.moveTo(tx0+18,H0[1]);g.lineTo(tx0+27,H0[1]+8);g.stroke();
  [-1,1].forEach(s=>{const ex=H0[0]+cs2*.12,ey=H0[1]+s*cs2*.19;g.fillStyle='#fff';g.beginPath();g.arc(ex,ey,cs2*.12,0,7);g.fill();g.fillStyle=INK;g.beginPath();g.arc(ex+cs2*.04,ey,cs2*.06,0,7);g.fill()});
- g.fillStyle=INK;g.font='500 150px FD';g.fillText('Поб\u2019єш?',64,1690);
+ g.fillStyle=INK;g.font='500 150px FD';g.fillText('Твоя черга',64,1690,W2-128);
  const url='snake.contentpult.com.ua';g.font='600 42px FT';const uw=g.measureText(url).width;g.fillStyle=INK;rr2(g,72,1740,uw+80,92,46);g.fill();g.fillStyle=LIME;g.fillText(url,112,1800);
  return k}
 async function doShare(){const b=$('b-share');b.disabled=true;try{const k=await drawCard();const blob=await new Promise(r=>k.toBlob(r,'image/png'));const f=new File([blob],'zmiyka-'+shS+'.png',{type:'image/png'});px('trackCustom','ShareCard',{score:shS});
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Моя змійка — '+shS+'. Поб\u2019єш? snake.contentpult.com.ua'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Моя змійка — '+shS+'. Твоя черга: snake.contentpult.com.ua'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}finally{b.disabled=false}}
 function die(why){dead=true;deadAt=performance.now();running=false;board.classList.add('shake');setTimeout(()=>board.classList.remove('shake'),400);try{navigator.vibrate&&navigator.vibrate([40,40,90])}catch(e){}
  let rec=false;prevBest=best;if(score>best){best=score;rec=true;store.set('zm_best',best);updRec()}
